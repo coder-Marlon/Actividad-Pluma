@@ -1,0 +1,58 @@
+#include <Servo.h>
+//Marlon Alan Chavez Castillo 21480612 
+const int trigg = 6;
+const int echo = 7;
+
+const int ledRojo = 8;
+const int ledVerde = 9;
+
+Servo pluma;
+
+long duracion;
+int distancia;
+
+void setup()
+{
+  pinMode(trigg, OUTPUT);
+  pinMode(echo, INPUT);
+
+  pinMode(ledRojo, OUTPUT);
+  pinMode(ledVerde, OUTPUT);
+
+  pluma.attach(3);
+  pluma.write(0);  // Pluma abajo al inicio
+  digitalWrite(ledRojo, HIGH);  // LED rojo encendido (pluma abajo)
+  digitalWrite(ledVerde, LOW);
+
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  // Medición con HC-SR04
+  digitalWrite(trigg, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigg, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigg, LOW);
+
+  duracion = pulseIn(echo, HIGH);
+  distancia = duracion * 0.01715;
+
+  Serial.print("Distancia: ");
+  Serial.print(distancia);
+  Serial.println(" cm");
+
+  if (distancia <= 30) {
+    // Pluma arriba
+    pluma.write(90);
+    digitalWrite(ledRojo, LOW);
+    digitalWrite(ledVerde, HIGH);
+    delay(5000);
+
+    // Regresar pluma abajo
+    pluma.write(0);
+    digitalWrite(ledRojo, HIGH);
+    digitalWrite(ledVerde, LOW);
+  }
+}
